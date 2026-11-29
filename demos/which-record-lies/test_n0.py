@@ -315,3 +315,14 @@ def test_evaluate_labels_cli_prints_the_verdict(tmp_path, capsys):
     assert set(verdict) == {"H-N1", "H-N2", "conflict", "late"}
     assert math.isfinite(verdict["late"]["wilson_lower_N"])
     assert evaluate_labels.main([str(out), str(tmp_path / "no-such.csv")]) == 3
+
+
+def test_prereg_amendments_keep_thresholds_frozen_and_draw_30_owner_orders():
+    assert prereg.LABELER_AGREEMENT_MIN == 0.85
+    assert prereg.H_N2_MIN_WILSON == 0.40
+    assert prereg.AMENDMENTS[0]["id"] == "Amendment-1"
+    assert prereg.AMENDMENTS[0]["owner_30_audit_status"] == "PENDING_HUMAN_OWNER"
+    ids = [f"ord-{i:03d}" for i in range(200)]
+    draw_a = prereg.owner_audit_draw(ids)
+    draw_b = prereg.owner_audit_draw(list(reversed(ids)))
+    assert len(draw_a) == 30 and draw_a == draw_b
